@@ -1,0 +1,300 @@
+/* Darkroom UI – inspired by torbox.app: dark, glossy hero with bold buttons */
+
+:root {
+  --dr-bg: #020714;
+  --dr-bg-elevated: #041016;
+  --dr-bg-card: #041b17;
+  --dr-accent: #22c55e;
+  --dr-accent-soft: rgba(34, 197, 94, 0.18);
+  --dr-accent-strong: #16a34a;
+  --dr-text: #e5e7eb;
+  --dr-text-muted: #9ca3af;
+  --dr-border-subtle: rgba(34, 197, 94, 0.35);
+  --dr-danger: #f97373;
+  --dr-radius-lg: 18px;
+  --dr-radius-pill: 9999px;
+  --dr-shadow-soft: 0 20px 45px rgba(6, 95, 70, 0.8);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+  background: radial-gradient(circle at top left, #022c22, #020617 55%);
+  color: var(--dr-text);
+}
+
+.dr-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dr-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(18px);
+  background: radial-gradient(circle at top left, #020617e6, #022c22cc);
+  border-bottom: 1px solid rgba(34, 197, 94, 0.22);
+}
+
+.dr-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.85rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dr-logo {
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: var(--dr-text-muted);
+}
+
+.dr-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dr-nav-pill {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--dr-radius-pill);
+  background: rgba(6, 78, 59, 0.9);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  font-size: 0.78rem;
+  color: var(--dr-text-muted);
+}
+
+.dr-main {
+  flex: 1;
+}
+
+.dr-hero {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.4rem 1.4rem 3.4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .dr-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.8rem 1.2rem 2.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background: radial-gradient(circle at top, #020617, #020617 55%);
+  }
+
+  .dr-header-inner {
+    padding-inline: 1rem;
+  }
+
+  .dr-hero {
+    padding: 1.6rem 1rem 2.2rem;
+    gap: 1.5rem;
+  }
+
+  .dr-hero-text h1 {
+    font-size: 1.7rem;
+  }
+
+  .dr-card-body {
+    padding: 1rem 1rem 1.2rem;
+  }
+}
+
+.dr-hero-text h1 {
+  font-size: clamp(2.1rem, 3vw, 2.6rem);
+  line-height: 1.1;
+  margin: 0 0 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+}
+
+.dr-connection-line {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: #bbf7d0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.dr-hero-text p {
+  margin: 0;
+  color: var(--dr-text-muted);
+  font-size: 0.96rem;
+  max-width: 28rem;
+}
+
+.dr-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  margin: 1.5rem 0 0.9rem;
+}
+
+.dr-button {
+  border: 1px solid rgba(15, 118, 110, 0.7);
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.86rem;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  transition: transform 0.08s ease, box-shadow 0.08s ease,
+    background 0.12s ease, color 0.12s ease;
+  width: 100%;
+}
+
+.dr-button-primary {
+  color: #f9fafb;
+  background: rgba(6, 78, 59, 0.96);
+  box-shadow: 0 16px 30px rgba(22, 163, 74, 0.6);
+}
+
+.dr-button-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 18px 40px rgba(22, 163, 74, 0.8);
+}
+
+.dr-button-secondary {
+  color: var(--dr-text-muted);
+  background: rgba(6, 78, 59, 0.95);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+}
+
+.dr-button-secondary:hover {
+  background: rgba(6, 95, 70, 0.98);
+  transform: translateY(-1px);
+}
+
+.dr-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.dr-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--dr-radius-pill);
+  background: rgba(6, 78, 59, 0.92);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dr-text-muted);
+}
+
+.dr-hero-card {
+  background: radial-gradient(circle at top right, #052e24, #020617);
+  border-radius: 24px;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  box-shadow: var(--dr-shadow-soft);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dr-card-header {
+  padding: 0.85rem 1.1rem;
+  background: linear-gradient(
+    135deg,
+    rgba(6, 78, 59, 0.98),
+    rgba(34, 197, 94, 0.8)
+  );
+  border-bottom: 1px solid rgba(34, 197, 94, 0.6);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #e5e7eb;
+}
+
+.dr-card-body {
+  padding: 1.1rem 1.1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dr-status-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.86rem;
+  padding: 0.4rem 0.1rem;
+  border-bottom: 1px dashed rgba(31, 41, 55, 0.85);
+}
+
+.dr-status-row span:first-child {
+  color: var(--dr-text-muted);
+}
+
+.dr-status-row span:last-child {
+  font-weight: 500;
+}
+
+.dr-status-log {
+  margin-top: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(6, 78, 59, 0.96);
+  border: 1px solid rgba(34, 197, 94, 0.65);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.72rem;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: var(--dr-text-muted);
+}
+
+.dr-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.72rem;
+}
+
+.dr-footer {
+  border-top: 1px solid rgba(6, 78, 59, 0.95);
+  padding: 1rem 1.2rem 1.4rem;
+  background: radial-gradient(circle at bottom, #020617, #022c22f0);
+}
+
+.dr-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  font-size: 0.78rem;
+  color: var(--dr-text-muted);
+}
+

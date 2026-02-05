@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Darkroom – Home Sync</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Use FastAPI's static URL helper so CSS resolves correctly when served -->
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap"
+    />
+  </head>
+  <body>
+    <div class="dr-page">
+      <main class="dr-main">
+        <section class="dr-hero">
+          <div class="dr-hero-text">
+            <h1>DARKROOM</h1>
+            <div class="dr-connection-line" id="camera-status">
+              {{ camera_status_text }}
+            </div>
+            <div class="dr-hero-actions">
+              <button class="dr-button dr-button-secondary" id="btn-all">
+                <code>
+                  darkroom all
+                </code>
+              </button>
+              <button class="dr-button dr-button-secondary" id="btn-sync">
+                <code>  
+                  darkroom sync
+                </code>
+              </button>
+              <button class="dr-button dr-button-secondary" id="btn-organize">
+                <code>
+                  darkroom organize
+                </code>
+              </button>
+              <button class="dr-button dr-button-secondary" id="btn-status">
+                <code>
+                  darkroom status
+                </code>
+              </button>
+            </div>
+            <div class="dr-hero-meta">
+              <span class="dr-badge">Local Only</span>
+              <span class="dr-badge">Fujifilm X100V</span>
+              <span class="dr-badge">iCloud Drive</span>
+            </div>
+          </div>
+          <div class="dr-hero-card">
+            <div class="dr-card-header">Current Status</div>
+            <div class="dr-card-body">
+              <div class="dr-status-row">
+                <span>Inbox files</span>
+                <span id="inbox-count">{{ inbox_count }}</span>
+              </div>
+              <div class="dr-status-row">
+                <span>Last camera photo</span>
+                <span id="camera-last">
+                  {{ camera_last_received or "never" }}
+                </span>
+              </div>
+              <div class="dr-status-row">
+                <span>Photos last hour</span>
+                <span id="camera-last-hour">
+                  {{ camera_received_last_hour }}
+                </span>
+              </div>
+              <div class="dr-status-row">
+                <span>Photos last 24h</span>
+                <span id="camera-last-day">
+                  {{ camera_received_last_day }}
+                </span>
+              </div>
+              <div class="dr-status-row">
+                <span>iCloud path</span>
+                <span class="dr-mono">{{ icloud_dir }}</span>
+              </div>
+              <div class="dr-status-row">
+                <span>Last sync total</span>
+                <span id="last-total">{{ last_total }}</span>
+              </div>
+              <div class="dr-status-row">
+                <span>Last sync synced</span>
+                <span id="last-synced">{{ last_synced }}</span>
+              </div>
+              <div class="dr-status-row">
+                <span>Last sync duplicates</span>
+                <span id="last-skipped">{{ last_skipped }}</span>
+              </div>
+              <div class="dr-status-row">
+                <span>Last sync errors</span>
+                <span id="last-errors">{{ last_errors }}</span>
+              </div>
+              <div class="dr-status-row">
+                <span>Last sync finished</span>
+                <span id="last-finished">
+                  {{ last_finished_at or "never" }}
+                </span>
+              </div>
+              <div class="dr-status-log" id="action-log"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="dr-footer">
+        <div class="dr-footer-inner">
+          <span>Darkroom · running on your Raspberry Pi home network</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      async function callEndpoint(path, opts) {
+        const log = document.getElementById("action-log");
+        try {
+          const res = await fetch(path, opts || {});
+          const data = await res.json();
+          const now = new Date().toLocaleTimeString();
+          log.textContent =
+            "[" + now + "] " + path + " → " + JSON.stringify(data, null, 2);
+          if (path === "/api/status" || path === "/api/all" || path === "/api/sync") {
+            // Update status fields when possible
+            const statusData =
+              path === "/api/status" ? data : data.sync || data;
+            if (statusData) {
+              if (statusData.camera_activity && statusData.camera_activity.status_text) {
+                document.getElementById("camera-status").textContent =
+                  statusData.camera_activity.status_text;
+              }
+
+              document.getElementById("inbox-count").textContent =
+                statusData.inbox_count ??
+                document.getElementById("inbox-count").textContent;
+
+              if (statusData.camera_activity) {
+                document.getElementById("camera-last").textContent =
+                  statusData.camera_activity.last_received_at || "never";
+                document.getElementById(
+                  "camera-last-hour"
+                ).textContent = statusData.camera_activity.received_last_hour;
+                document.getElementById("camera-last-day").textContent =
+                  statusData.camera_activity.received_last_24h;
+              }
+
+              if (statusData.last_sync) {
+                document.getElementById("last-total").textContent =
+                  statusData.last_sync.total_inbox_files;
+                document.getElementById("last-synced").textContent =
+                  statusData.last_sync.synced;
+                document.getElementById("last-skipped").textContent =
+                  statusData.last_sync.skipped_duplicates;
+                document.getElementById("last-errors").textContent =
+                  statusData.last_sync.errors;
+                document.getElementById("last-finished").textContent =
+                  statusData.last_sync.finished_at || "never";
+              }
+            }
+          }
+        } catch (err) {
+          const now = new Date().toLocaleTimeString();
+          log.textContent = "[" + now + "] Error: " + err;
+        }
+      }
+
+      document.getElementById("btn-status").addEventListener("click", () =>
+        callEndpoint("/api/status")
+      );
+
+      document.getElementById("btn-organize").addEventListener("click", () =>
+        callEndpoint("/api/organize", { method: "POST" })
+      );
+
+      document.getElementById("btn-sync").addEventListener("click", () =>
+        callEndpoint("/api/sync", { method: "POST" })
+      );
+
+      document.getElementById("btn-all").addEventListener("click", () =>
+        callEndpoint("/api/all", { method: "POST" })
+      );
+    </script>
+  </body>
+</html>
+
